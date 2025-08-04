@@ -263,6 +263,51 @@ enum PlatformVideoStabilizationMode: Int, CaseIterable {
   case cinematicExtended = 3
 }
 
+/// The mode of camera stabilization.
+enum PlatformCameraStabilizationMode: Int, CaseIterable {
+  /// No stabilization.
+  case off = 0
+  /// Stabilization using digital video stabilization.
+  case digital = 1
+  /// Stabilization using optical video stabilization (OIS).
+  case optical = 2
+  /// A mode that uses the standard algorithm.
+  case standard = 3
+  /// A mode that uses the cinematic stabilization algorithm.
+  case cinematic = 4
+  /// A mode that uses the extended cinematic stabilization algorithm.
+  case cinematicExtended = 5
+  /// A mode that uses the preview optimized stabilization algorithm.
+  case previewOptimized = 6
+  /// A mode that indicates the system chooses the most appropriate video stabilization mode for the device and format.
+  case auto = 7
+}
+
+/// Capture device types used on Apple Device. Mirror of AVCaptureDevice.DeviceType:
+/// https://developer.apple.com/documentation/avfoundation/avcapturedevice/devicetype
+enum PlatformAVCaptureDeviceType: Int, CaseIterable {
+  /// A built-in wide-angle camera device type.
+  case builtInWideAngleCamera = 0
+  /// A built-in camera device type with a shorter focal length than a wide-angle camera.
+  case builtInUltraWideCamera = 1
+  /// A built-in camera device type with a longer focal length than a wide-angle camera.
+  case builtInTelephotoCamera = 2
+  /// A built-in camera device type that consists of a wide-angle and telephoto camera.
+  case builtInDualCamera = 3
+  /// A built-in camera device type that consists of two cameras of fixed focal length, one ultrawide angle and one wide angle.
+  case builtInDualWideCamera = 4
+  /// A built-in camera device type that consists of three cameras of fixed focal length, one ultrawide angle, one wide angle, and one telephoto.
+  case builtInTripleCamera = 5
+  /// A Continuity Camera device type.
+  case continuityCamera = 6
+  /// An external device type.
+  case external = 7
+  /// A device that consists of two cameras, one LiDAR and one YUV.
+  case builtInLiDARDepthCamera = 8
+  /// A device that consists of two cameras, one Infrared and one YUV.
+  case builtInTrueDepthCamera = 9
+}
+
 /// Generated class from Pigeon that represents data sent in messages.
 struct PlatformCameraDescription: Hashable, CustomStringConvertible {
   /// The name of the camera device.
@@ -271,17 +316,23 @@ struct PlatformCameraDescription: Hashable, CustomStringConvertible {
   var lensDirection: PlatformCameraLensDirection
   /// The type of the camera lens.
   var lensType: PlatformCameraLensType
+  var availableStabilizationModes: [PlatformCameraStabilizationMode]
+  var captureDeviceType: PlatformAVCaptureDeviceType
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   static func fromList(_ pigeonVar_list: [Any?]) -> PlatformCameraDescription? {
     let name = pigeonVar_list[0] as! String
     let lensDirection = pigeonVar_list[1] as! PlatformCameraLensDirection
     let lensType = pigeonVar_list[2] as! PlatformCameraLensType
+    let availableStabilizationModes = pigeonVar_list[3] as! [PlatformCameraStabilizationMode]
+    let captureDeviceType = pigeonVar_list[4] as! PlatformAVCaptureDeviceType
 
     return PlatformCameraDescription(
       name: name,
       lensDirection: lensDirection,
-      lensType: lensType
+      lensType: lensType,
+      availableStabilizationModes: availableStabilizationModes,
+      captureDeviceType: captureDeviceType
     )
   }
   func toList() -> [Any?] {
@@ -289,6 +340,8 @@ struct PlatformCameraDescription: Hashable, CustomStringConvertible {
       name,
       lensDirection,
       lensType,
+      availableStabilizationModes,
+      captureDeviceType,
     ]
   }
   static func == (lhs: PlatformCameraDescription, rhs: PlatformCameraDescription) -> Bool {
@@ -298,6 +351,9 @@ struct PlatformCameraDescription: Hashable, CustomStringConvertible {
     return MessagesPigeonInternal.deepEquals(lhs.name, rhs.name)
       && MessagesPigeonInternal.deepEquals(lhs.lensDirection, rhs.lensDirection)
       && MessagesPigeonInternal.deepEquals(lhs.lensType, rhs.lensType)
+      && MessagesPigeonInternal.deepEquals(
+        lhs.availableStabilizationModes, rhs.availableStabilizationModes)
+      && MessagesPigeonInternal.deepEquals(lhs.captureDeviceType, rhs.captureDeviceType)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -305,11 +361,13 @@ struct PlatformCameraDescription: Hashable, CustomStringConvertible {
     MessagesPigeonInternal.deepHash(value: name, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: lensDirection, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: lensType, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: availableStabilizationModes, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: captureDeviceType, hasher: &hasher)
   }
 
   public var description: String {
     return
-      "PlatformCameraDescription(name: \(String(describing: name)), lensDirection: \(String(describing: lensDirection)), lensType: \(String(describing: lensType)))"
+      "PlatformCameraDescription(name: \(String(describing: name)), lensDirection: \(String(describing: lensDirection)), lensType: \(String(describing: lensType)), availableStabilizationModes: \(String(describing: availableStabilizationModes)), captureDeviceType: \(String(describing: captureDeviceType)))"
   }
 }
 
@@ -707,18 +765,30 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
       }
       return nil
     case 139:
-      return PlatformCameraDescription.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return PlatformCameraStabilizationMode(rawValue: enumResultAsInt)
+      }
+      return nil
     case 140:
-      return PlatformCameraState.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return PlatformAVCaptureDeviceType(rawValue: enumResultAsInt)
+      }
+      return nil
     case 141:
-      return PlatformCameraImageData.fromList(self.readValue() as! [Any?])
+      return PlatformCameraDescription.fromList(self.readValue() as! [Any?])
     case 142:
-      return PlatformCameraImagePlane.fromList(self.readValue() as! [Any?])
+      return PlatformCameraState.fromList(self.readValue() as! [Any?])
     case 143:
-      return PlatformMediaSettings.fromList(self.readValue() as! [Any?])
+      return PlatformCameraImageData.fromList(self.readValue() as! [Any?])
     case 144:
-      return PlatformPoint.fromList(self.readValue() as! [Any?])
+      return PlatformCameraImagePlane.fromList(self.readValue() as! [Any?])
     case 145:
+      return PlatformMediaSettings.fromList(self.readValue() as! [Any?])
+    case 146:
+      return PlatformPoint.fromList(self.readValue() as! [Any?])
+    case 147:
       return PlatformSize.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -758,26 +828,32 @@ private class MessagesPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? PlatformVideoStabilizationMode {
       super.writeByte(138)
       super.writeValue(value.rawValue)
-    } else if let value = value as? PlatformCameraDescription {
+    } else if let value = value as? PlatformCameraStabilizationMode {
       super.writeByte(139)
-      super.writeValue(value.toList())
-    } else if let value = value as? PlatformCameraState {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? PlatformAVCaptureDeviceType {
       super.writeByte(140)
-      super.writeValue(value.toList())
-    } else if let value = value as? PlatformCameraImageData {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? PlatformCameraDescription {
       super.writeByte(141)
       super.writeValue(value.toList())
-    } else if let value = value as? PlatformCameraImagePlane {
+    } else if let value = value as? PlatformCameraState {
       super.writeByte(142)
       super.writeValue(value.toList())
-    } else if let value = value as? PlatformMediaSettings {
+    } else if let value = value as? PlatformCameraImageData {
       super.writeByte(143)
       super.writeValue(value.toList())
-    } else if let value = value as? PlatformPoint {
+    } else if let value = value as? PlatformCameraImagePlane {
       super.writeByte(144)
       super.writeValue(value.toList())
-    } else if let value = value as? PlatformSize {
+    } else if let value = value as? PlatformMediaSettings {
       super.writeByte(145)
+      super.writeValue(value.toList())
+    } else if let value = value as? PlatformPoint {
+      super.writeByte(146)
+      super.writeValue(value.toList())
+    } else if let value = value as? PlatformSize {
+      super.writeByte(147)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -810,6 +886,7 @@ protocol CameraApi {
   /// Create a new camera with the given settings, and returns its ID.
   func create(
     cameraName: String, settings: PlatformMediaSettings,
+    stabilizationMode: PlatformCameraStabilizationMode,
     completion: @escaping (Result<Int64, Error>) -> Void)
   /// Initializes the camera with the given ID.
   func initialize(
@@ -938,7 +1015,10 @@ class CameraApiSetup {
         let args = message as! [Any?]
         let cameraNameArg = args[0] as! String
         let settingsArg = args[1] as! PlatformMediaSettings
-        api.create(cameraName: cameraNameArg, settings: settingsArg) { result in
+        let stabilizationModeArg = args[2] as! PlatformCameraStabilizationMode
+        api.create(
+          cameraName: cameraNameArg, settings: settingsArg, stabilizationMode: stabilizationModeArg
+        ) { result in
           switch result {
           case .success(let res):
             reply(wrapResult(res))

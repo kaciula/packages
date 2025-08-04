@@ -150,11 +150,74 @@ enum PlatformResolutionPreset { low, medium, high, veryHigh, ultraHigh, max }
 
 enum PlatformVideoStabilizationMode { off, standard, cinematic, cinematicExtended }
 
+/// The mode of camera stabilization.
+enum PlatformCameraStabilizationMode {
+  /// No stabilization.
+  off,
+
+  /// Stabilization using digital video stabilization.
+  digital,
+
+  /// Stabilization using optical video stabilization (OIS).
+  optical,
+
+  /// A mode that uses the standard algorithm.
+  standard,
+
+  /// A mode that uses the cinematic stabilization algorithm.
+  cinematic,
+
+  /// A mode that uses the extended cinematic stabilization algorithm.
+  cinematicExtended,
+
+  /// A mode that uses the preview optimized stabilization algorithm.
+  previewOptimized,
+
+  /// A mode that indicates the system chooses the most appropriate video stabilization mode for the device and format.
+  auto,
+}
+
+/// Capture device types used on Apple Device. Mirror of AVCaptureDevice.DeviceType:
+/// https://developer.apple.com/documentation/avfoundation/avcapturedevice/devicetype
+enum PlatformAVCaptureDeviceType {
+  /// A built-in wide-angle camera device type.
+  builtInWideAngleCamera,
+
+  /// A built-in camera device type with a shorter focal length than a wide-angle camera.
+  builtInUltraWideCamera,
+
+  /// A built-in camera device type with a longer focal length than a wide-angle camera.
+  builtInTelephotoCamera,
+
+  /// A built-in camera device type that consists of a wide-angle and telephoto camera.
+  builtInDualCamera,
+
+  /// A built-in camera device type that consists of two cameras of fixed focal length, one ultrawide angle and one wide angle.
+  builtInDualWideCamera,
+
+  /// A built-in camera device type that consists of three cameras of fixed focal length, one ultrawide angle, one wide angle, and one telephoto.
+  builtInTripleCamera,
+
+  /// A Continuity Camera device type.
+  continuityCamera,
+
+  /// An external device type.
+  external,
+
+  /// A device that consists of two cameras, one LiDAR and one YUV.
+  builtInLiDARDepthCamera,
+
+  /// A device that consists of two cameras, one Infrared and one YUV.
+  builtInTrueDepthCamera,
+}
+
 class PlatformCameraDescription {
   PlatformCameraDescription({
     required this.name,
     required this.lensDirection,
     required this.lensType,
+    required this.availableStabilizationModes,
+    required this.captureDeviceType,
   });
 
   /// The name of the camera device.
@@ -166,8 +229,12 @@ class PlatformCameraDescription {
   /// The type of the camera lens.
   PlatformCameraLensType lensType;
 
+  List<PlatformCameraStabilizationMode> availableStabilizationModes;
+
+  PlatformAVCaptureDeviceType captureDeviceType;
+
   List<Object?> _toList() {
-    return <Object?>[name, lensDirection, lensType];
+    return <Object?>[name, lensDirection, lensType, availableStabilizationModes, captureDeviceType];
   }
 
   Object encode() {
@@ -180,6 +247,9 @@ class PlatformCameraDescription {
       name: result[0]! as String,
       lensDirection: result[1]! as PlatformCameraLensDirection,
       lensType: result[2]! as PlatformCameraLensType,
+      availableStabilizationModes: (result[3]! as List<Object?>)
+          .cast<PlatformCameraStabilizationMode>(),
+      captureDeviceType: result[4]! as PlatformAVCaptureDeviceType,
     );
   }
 
@@ -194,7 +264,9 @@ class PlatformCameraDescription {
     }
     return _deepEquals(name, other.name) &&
         _deepEquals(lensDirection, other.lensDirection) &&
-        _deepEquals(lensType, other.lensType);
+        _deepEquals(lensType, other.lensType) &&
+        _deepEquals(availableStabilizationModes, other.availableStabilizationModes) &&
+        _deepEquals(captureDeviceType, other.captureDeviceType);
   }
 
   @override
@@ -203,7 +275,7 @@ class PlatformCameraDescription {
 
   @override
   String toString() {
-    return 'PlatformCameraDescription(name: $name, lensDirection: $lensDirection, lensType: $lensType)';
+    return 'PlatformCameraDescription(name: $name, lensDirection: $lensDirection, lensType: $lensType, availableStabilizationModes: $availableStabilizationModes, captureDeviceType: $captureDeviceType)';
   }
 }
 
@@ -609,26 +681,32 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is PlatformVideoStabilizationMode) {
       buffer.putUint8(138);
       writeValue(buffer, value.index);
-    } else if (value is PlatformCameraDescription) {
+    } else if (value is PlatformCameraStabilizationMode) {
       buffer.putUint8(139);
-      writeValue(buffer, value.encode());
-    } else if (value is PlatformCameraState) {
+      writeValue(buffer, value.index);
+    } else if (value is PlatformAVCaptureDeviceType) {
       buffer.putUint8(140);
-      writeValue(buffer, value.encode());
-    } else if (value is PlatformCameraImageData) {
+      writeValue(buffer, value.index);
+    } else if (value is PlatformCameraDescription) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is PlatformCameraImagePlane) {
+    } else if (value is PlatformCameraState) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is PlatformMediaSettings) {
+    } else if (value is PlatformCameraImageData) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is PlatformPoint) {
+    } else if (value is PlatformCameraImagePlane) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is PlatformSize) {
+    } else if (value is PlatformMediaSettings) {
       buffer.putUint8(145);
+      writeValue(buffer, value.encode());
+    } else if (value is PlatformPoint) {
+      buffer.putUint8(146);
+      writeValue(buffer, value.encode());
+    } else if (value is PlatformSize) {
+      buffer.putUint8(147);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -669,18 +747,24 @@ class _PigeonCodec extends StandardMessageCodec {
         final value = readValue(buffer) as int?;
         return value == null ? null : PlatformVideoStabilizationMode.values[value];
       case 139:
-        return PlatformCameraDescription.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : PlatformCameraStabilizationMode.values[value];
       case 140:
-        return PlatformCameraState.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : PlatformAVCaptureDeviceType.values[value];
       case 141:
-        return PlatformCameraImageData.decode(readValue(buffer)!);
+        return PlatformCameraDescription.decode(readValue(buffer)!);
       case 142:
-        return PlatformCameraImagePlane.decode(readValue(buffer)!);
+        return PlatformCameraState.decode(readValue(buffer)!);
       case 143:
-        return PlatformMediaSettings.decode(readValue(buffer)!);
+        return PlatformCameraImageData.decode(readValue(buffer)!);
       case 144:
-        return PlatformPoint.decode(readValue(buffer)!);
+        return PlatformCameraImagePlane.decode(readValue(buffer)!);
       case 145:
+        return PlatformMediaSettings.decode(readValue(buffer)!);
+      case 146:
+        return PlatformPoint.decode(readValue(buffer)!);
+      case 147:
         return PlatformSize.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -726,7 +810,11 @@ class CameraApi {
   }
 
   /// Create a new camera with the given settings, and returns its ID.
-  Future<int> create(String cameraName, PlatformMediaSettings settings) async {
+  Future<int> create(
+    String cameraName,
+    PlatformMediaSettings settings,
+    PlatformCameraStabilizationMode stabilizationMode,
+  ) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.camera_avfoundation.CameraApi.create$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -737,6 +825,7 @@ class CameraApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[
       cameraName,
       settings,
+      stabilizationMode,
     ]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
