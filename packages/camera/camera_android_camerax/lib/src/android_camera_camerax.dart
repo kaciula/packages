@@ -237,6 +237,10 @@ class AndroidCameraCameraX extends CameraPlatform {
   /// set for the camera in use.
   static const String zoomStateNotSetErrorCode = 'zoomStateNotSet';
 
+  /// Error code indicating the camera rejected the use case combination with
+  /// preview stabilization enabled.
+  static const String previewStabilizationUnsupportedErrorCode = 'previewStabilizationUnsupported';
+
   /// Whether or not the capture orientation is locked.
   ///
   /// Indicates a new target rotation should not be set as it has been locked by
@@ -614,7 +618,12 @@ class AndroidCameraCameraX extends CameraPlatform {
         videoCapture!,
       ]);
       _videoCaptureEagerlyBound = true;
-    } on PlatformException {
+    } on PlatformException catch (e) {
+      // Binding video capture at first use would recreate the rejected
+      // combination, so let the caller retry without preview stabilization.
+      if (_stabilizationMode == CameraStabilizationMode.previewStabilization) {
+        throw CameraException(previewStabilizationUnsupportedErrorCode, e.message);
+      }
       _videoCaptureEagerlyBound = false;
       camera = await processCameraProvider!.bindToLifecycle(cameraSelector!, <UseCase>[
         preview!,

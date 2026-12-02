@@ -4679,6 +4679,25 @@ void main() {
       verifyNever(setup.camera2CameraControl.addCaptureRequestOptions(any));
     });
 
+    test(
+      'previewStabilization fails initialization instead of binding without video capture when the camera rejects the combination',
+      () async {
+        await expectLater(
+          _createInitializedCamera(
+            eagerBindSucceeds: false,
+            stabilizationMode: CameraStabilizationMode.previewStabilization,
+          ),
+          throwsA(
+            isA<CameraException>().having(
+              (CameraException it) => it.code,
+              'code',
+              AndroidCameraCameraX.previewStabilizationUnsupportedErrorCode,
+            ),
+          ),
+        );
+      },
+    );
+
     test('optical turns optical image stabilization on', () async {
       final _RecordingCameraSetup setup = await _createInitializedCamera(
         stabilizationMode: CameraStabilizationMode.optical,
