@@ -4691,9 +4691,27 @@ void main() {
             isA<CameraException>().having(
               (CameraException it) => it.code,
               'code',
-              AndroidCameraCameraX.previewStabilizationUnsupportedErrorCode,
+              previewStabilizationUnsupportedErrorCode,
             ),
           ),
+        );
+      },
+    );
+
+    test(
+      'previewStabilization still binds without video capture when the bind fails for another reason',
+      () async {
+        final _RecordingCameraSetup setup = await _createInitializedCamera(
+          eagerBindSucceeds: false,
+          stabilizationMode: CameraStabilizationMode.previewStabilization,
+          bindFailureCode: 'CameraUnavailable',
+        );
+
+        verify(
+          setup.processCameraProvider.bindToLifecycle(setup.cameraSelector, <UseCase>[
+            setup.preview,
+            setup.imageAnalysis,
+          ]),
         );
       },
     );
@@ -6880,6 +6898,7 @@ const _recordingCameraDescription = CameraDescription(
 Future<_RecordingCameraSetup> _createInitializedCamera({
   bool eagerBindSucceeds = true,
   CameraStabilizationMode stabilizationMode = CameraStabilizationMode.off,
+  String bindFailureCode = 'IllegalArgumentException',
 }) async {
   final camera = AndroidCameraCameraX();
   final mockProcessCameraProvider = MockProcessCameraProvider();
@@ -7041,7 +7060,7 @@ Future<_RecordingCameraSetup> _createInitializedCamera({
   } else {
     when(
       mockProcessCameraProvider.bindToLifecycle(mockBackCameraSelector, allUseCases),
-    ).thenThrow(PlatformException(code: 'UnsupportedUseCaseCombination'));
+    ).thenThrow(PlatformException(code: bindFailureCode));
     when(
       mockProcessCameraProvider.bindToLifecycle(mockBackCameraSelector, <UseCase>[
         mockPreview,

@@ -63,6 +63,11 @@ enum CameraStabilizationMode {
   auto, // iOS only
 }
 
+/// The [CameraException.code] of a camera that rejected its use cases with
+/// [CameraStabilizationMode.previewStabilization]. Android only.
+const String previewStabilizationUnsupportedErrorCode =
+    'previewStabilizationUnsupported';
+
 /// Properties of a camera device.
 @immutable
 class CameraDescription {
