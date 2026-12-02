@@ -28,6 +28,8 @@ CameraStabilizationMode parseStabilizationMode(String mode) {
       return CameraStabilizationMode.digital;
     case 'optical':
       return CameraStabilizationMode.optical;
+    case 'previewStabilization':
+      return CameraStabilizationMode.previewStabilization;
     case 'standard':
       return CameraStabilizationMode.standard;
     case 'cinematic':

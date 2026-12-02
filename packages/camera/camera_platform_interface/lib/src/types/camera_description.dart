@@ -44,6 +44,9 @@ enum CameraStabilizationMode {
   /// Stabilization using optical video stabilization (OIS).
   optical, // Android only
 
+  /// Stabilization of the preview and the recorded video by the same algorithm.
+  previewStabilization, // Android only
+
   /// A mode that uses the standard algorithm.
   standard, // iOS only
 

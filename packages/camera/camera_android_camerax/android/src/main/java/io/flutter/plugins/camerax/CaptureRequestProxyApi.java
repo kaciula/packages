@@ -28,4 +28,10 @@ class CaptureRequestProxyApi extends PigeonApiCaptureRequest {
   public CaptureRequest.Key<?> controlVideoStabilizationMode() {
     return CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE;
   }
+
+  @NonNull
+  @Override
+  public CaptureRequest.Key<?> lensOpticalStabilizationMode() {
+    return CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE;
+  }
 }

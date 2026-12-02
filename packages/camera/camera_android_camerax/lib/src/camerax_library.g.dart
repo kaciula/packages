@@ -100,6 +100,7 @@ class PigeonOverrides {
     ResolutionSelector? resolutionSelector,
     int? targetRotation,
     CameraIntegerRange? targetFpsRange,
+    bool? previewStabilizationEnabled,
   })?
   preview_new;
 
@@ -258,6 +259,9 @@ class PigeonOverrides {
   /// Overrides [CaptureRequest.controlVideoStabilizationMode].
   static CaptureRequestKey? captureRequest_controlVideoStabilizationMode;
 
+  /// Overrides [CaptureRequest.lensOpticalStabilizationMode].
+  static CaptureRequestKey? captureRequest_lensOpticalStabilizationMode;
+
   /// Overrides [CameraCharacteristics.infoSupportedHardwareLevel].
   static CameraCharacteristicsKey? cameraCharacteristics_infoSupportedHardwareLevel;
 
@@ -266,6 +270,9 @@ class PigeonOverrides {
 
   /// Overrides [CameraCharacteristics.controlAvailableVideoStabilizationModes].
   static CameraCharacteristicsKey? cameraCharacteristics_controlAvailableVideoStabilizationModes;
+
+  /// Overrides [CameraCharacteristics.lensInfoAvailableOpticalStabilization].
+  static CameraCharacteristicsKey? cameraCharacteristics_lensInfoAvailableOpticalStabilization;
 
   /// Overrides [ProcessCameraProvider.getInstance].
   static Future<ProcessCameraProvider> Function()? processCameraProvider_getInstance;
@@ -312,12 +319,14 @@ class PigeonOverrides {
     focusMeteringActionBuilder_withMode = null;
     captureRequest_controlAELock = null;
     captureRequest_controlVideoStabilizationMode = null;
+    captureRequest_lensOpticalStabilizationMode = null;
     captureRequestOptions_new = null;
     camera2CameraControl_from = null;
     resolutionFilter_createWithOnePreferredSize = null;
     cameraCharacteristics_infoSupportedHardwareLevel = null;
     cameraCharacteristics_sensorOrientation = null;
     cameraCharacteristics_controlAvailableVideoStabilizationModes = null;
+    cameraCharacteristics_lensInfoAvailableOpticalStabilization = null;
     camera2CameraInfo_from = null;
     displayOrientedMeteringPointFactory_new = null;
   }
@@ -3302,12 +3311,14 @@ class Preview extends UseCase {
     ResolutionSelector? resolutionSelector,
     int? targetRotation,
     CameraIntegerRange? targetFpsRange,
+    bool? previewStabilizationEnabled,
   }) {
     if (PigeonOverrides.preview_new != null) {
       return PigeonOverrides.preview_new!(
         resolutionSelector: resolutionSelector,
         targetRotation: targetRotation,
         targetFpsRange: targetFpsRange,
+        previewStabilizationEnabled: previewStabilizationEnabled,
       );
     }
     return Preview.pigeon_new(
@@ -3316,6 +3327,7 @@ class Preview extends UseCase {
       resolutionSelector: resolutionSelector,
       targetRotation: targetRotation,
       targetFpsRange: targetFpsRange,
+      previewStabilizationEnabled: previewStabilizationEnabled,
     );
   }
 
@@ -3326,6 +3338,7 @@ class Preview extends UseCase {
     this.resolutionSelector,
     int? targetRotation,
     CameraIntegerRange? targetFpsRange,
+    bool? previewStabilizationEnabled,
   }) : super.pigeon_detached() {
     final int pigeonVar_instanceIdentifier = pigeon_instanceManager.addDartCreatedInstance(this);
     final _PigeonInternalProxyApiBaseCodec pigeonChannelCodec = _pigeonVar_codecPreview;
@@ -3342,6 +3355,7 @@ class Preview extends UseCase {
       resolutionSelector,
       targetRotation,
       targetFpsRange,
+      previewStabilizationEnabled,
     ]);
     () async {
       final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
@@ -7369,6 +7383,14 @@ class CaptureRequest extends PigeonInternalProxyApiBaseClass {
   static final CaptureRequestKey _controlVideoStabilizationMode =
       pigeonVar_controlVideoStabilizationMode();
 
+  /// Whether optical image stabilization (OIS) is active.
+  ///
+  /// Value is int.
+  ///
+  /// This key is available on all devices.
+  static final CaptureRequestKey _lensOpticalStabilizationMode =
+      pigeonVar_lensOpticalStabilizationMode();
+
   /// Whether auto-exposure (AE) is currently locked to its latest calculated
   /// values.
   ///
@@ -7386,6 +7408,14 @@ class CaptureRequest extends PigeonInternalProxyApiBaseClass {
   static CaptureRequestKey get controlVideoStabilizationMode =>
       PigeonOverrides.captureRequest_controlVideoStabilizationMode ??
       _controlVideoStabilizationMode;
+
+  /// Whether optical image stabilization (OIS) is active.
+  ///
+  /// Value is int.
+  ///
+  /// This key is available on all devices.
+  static CaptureRequestKey get lensOpticalStabilizationMode =>
+      PigeonOverrides.captureRequest_lensOpticalStabilizationMode ?? _lensOpticalStabilizationMode;
 
   static void pigeon_setUpMessageHandlers({
     bool pigeon_clearHandlers = false,
@@ -7472,6 +7502,34 @@ class CaptureRequest extends PigeonInternalProxyApiBaseClass {
     () async {
       const pigeonVar_channelName =
           'dev.flutter.pigeon.camera_android_camerax.CaptureRequest.controlVideoStabilizationMode';
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        pigeonVar_channelName,
+        pigeonChannelCodec,
+        binaryMessenger: pigeonVar_binaryMessenger,
+      );
+      final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[
+        pigeonVar_instanceIdentifier,
+      ]);
+      final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+      _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+    }();
+    return pigeonVar_instance;
+  }
+
+  static CaptureRequestKey pigeonVar_lensOpticalStabilizationMode() {
+    final CaptureRequestKey pigeonVar_instance = CaptureRequestKey.pigeon_detached();
+    final _PigeonInternalProxyApiBaseCodec pigeonChannelCodec = _PigeonInternalProxyApiBaseCodec(
+      PigeonInstanceManager.instance,
+    );
+    final BinaryMessenger pigeonVar_binaryMessenger =
+        ServicesBinding.instance.defaultBinaryMessenger;
+    final int pigeonVar_instanceIdentifier = PigeonInstanceManager.instance.addDartCreatedInstance(
+      pigeonVar_instance,
+    );
+    () async {
+      const pigeonVar_channelName =
+          'dev.flutter.pigeon.camera_android_camerax.CaptureRequest.lensOpticalStabilizationMode';
       final pigeonVar_channel = BasicMessageChannel<Object?>(
         pigeonVar_channelName,
         pigeonChannelCodec,
@@ -8052,6 +8110,16 @@ class CameraCharacteristics extends PigeonInternalProxyApiBaseClass {
   static final CameraCharacteristicsKey _controlAvailableVideoStabilizationModes =
       pigeonVar_controlAvailableVideoStabilizationModes();
 
+  /// List of optical image stabilization (OIS) modes for
+  /// android.lens.opticalStabilizationMode that are supported by this camera
+  /// device.
+  ///
+  /// Value is `List<int>`.
+  ///
+  /// This key is available on all devices.
+  static final CameraCharacteristicsKey _lensInfoAvailableOpticalStabilization =
+      pigeonVar_lensInfoAvailableOpticalStabilization();
+
   /// Generally classifies the overall set of the camera device functionality.
   ///
   /// Value is `InfoSupportedHardwareLevel`.
@@ -8079,6 +8147,17 @@ class CameraCharacteristics extends PigeonInternalProxyApiBaseClass {
   static CameraCharacteristicsKey get controlAvailableVideoStabilizationModes =>
       PigeonOverrides.cameraCharacteristics_controlAvailableVideoStabilizationModes ??
       _controlAvailableVideoStabilizationModes;
+
+  /// List of optical image stabilization (OIS) modes for
+  /// android.lens.opticalStabilizationMode that are supported by this camera
+  /// device.
+  ///
+  /// Value is `List<int>`.
+  ///
+  /// This key is available on all devices.
+  static CameraCharacteristicsKey get lensInfoAvailableOpticalStabilization =>
+      PigeonOverrides.cameraCharacteristics_lensInfoAvailableOpticalStabilization ??
+      _lensInfoAvailableOpticalStabilization;
 
   static void pigeon_setUpMessageHandlers({
     bool pigeon_clearHandlers = false,
@@ -8193,6 +8272,34 @@ class CameraCharacteristics extends PigeonInternalProxyApiBaseClass {
     () async {
       const pigeonVar_channelName =
           'dev.flutter.pigeon.camera_android_camerax.CameraCharacteristics.controlAvailableVideoStabilizationModes';
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        pigeonVar_channelName,
+        pigeonChannelCodec,
+        binaryMessenger: pigeonVar_binaryMessenger,
+      );
+      final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[
+        pigeonVar_instanceIdentifier,
+      ]);
+      final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+      _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+    }();
+    return pigeonVar_instance;
+  }
+
+  static CameraCharacteristicsKey pigeonVar_lensInfoAvailableOpticalStabilization() {
+    final CameraCharacteristicsKey pigeonVar_instance = CameraCharacteristicsKey.pigeon_detached();
+    final _PigeonInternalProxyApiBaseCodec pigeonChannelCodec = _PigeonInternalProxyApiBaseCodec(
+      PigeonInstanceManager.instance,
+    );
+    final BinaryMessenger pigeonVar_binaryMessenger =
+        ServicesBinding.instance.defaultBinaryMessenger;
+    final int pigeonVar_instanceIdentifier = PigeonInstanceManager.instance.addDartCreatedInstance(
+      pigeonVar_instance,
+    );
+    () async {
+      const pigeonVar_channelName =
+          'dev.flutter.pigeon.camera_android_camerax.CameraCharacteristics.lensInfoAvailableOpticalStabilization';
       final pigeonVar_channel = BasicMessageChannel<Object?>(
         pigeonVar_channelName,
         pigeonChannelCodec,

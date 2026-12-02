@@ -429,7 +429,11 @@ abstract class DeviceOrientationManager {
 /// See https://developer.android.com/reference/kotlin/androidx/camera/core/Preview.
 @ProxyApi(kotlinOptions: KotlinProxyApiOptions(fullClassName: 'androidx.camera.core.Preview'))
 abstract class Preview extends UseCase {
-  Preview(int? targetRotation, CameraIntegerRange? targetFpsRange);
+  Preview(
+    int? targetRotation,
+    CameraIntegerRange? targetFpsRange,
+    bool? previewStabilizationEnabled,
+  );
 
   late final ResolutionSelector? resolutionSelector;
 
@@ -1092,6 +1096,14 @@ abstract class CaptureRequest {
   /// This key is available on all devices.
   @static
   late CaptureRequestKey controlVideoStabilizationMode;
+
+  /// Whether optical image stabilization (OIS) is active.
+  ///
+  /// Value is int.
+  ///
+  /// This key is available on all devices.
+  @static
+  late CaptureRequestKey lensOpticalStabilizationMode;
 }
 
 /// A Key is used to do capture request field lookups with CaptureRequest.get or
@@ -1198,6 +1210,16 @@ abstract class CameraCharacteristics {
   /// This key is available on all devices.
   @static
   late CameraCharacteristicsKey controlAvailableVideoStabilizationModes;
+
+  /// List of optical image stabilization (OIS) modes for
+  /// android.lens.opticalStabilizationMode that are supported by this camera
+  /// device.
+  ///
+  /// Value is `List<int>`.
+  ///
+  /// This key is available on all devices.
+  @static
+  late CameraCharacteristicsKey lensInfoAvailableOpticalStabilization;
 }
 
 /// An interface for retrieving Camera2-related camera information.

@@ -49,8 +49,12 @@ class PreviewProxyApi extends PigeonApiPreview {
   public Preview pigeon_defaultConstructor(
       @Nullable ResolutionSelector resolutionSelector,
       @Nullable Long targetRotation,
-      @Nullable Range<?> targetFpsRange) {
+      @Nullable Range<?> targetFpsRange,
+      @Nullable Boolean previewStabilizationEnabled) {
     final Preview.Builder builder = new Preview.Builder();
+    if (Boolean.TRUE.equals(previewStabilizationEnabled)) {
+      builder.setPreviewStabilizationEnabled(true);
+    }
     if (targetRotation != null) {
       builder.setTargetRotation(targetRotation.intValue());
     }

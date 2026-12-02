@@ -334,6 +334,18 @@ class AndroidCameraCameraX extends CameraPlatform {
   /// The configured target FPS range for the camera.
   CameraIntegerRange? _targetFpsRange;
 
+  /// The stabilization mode requested when the camera was created.
+  CameraStabilizationMode _stabilizationMode = CameraStabilizationMode.off;
+
+  /// `CONTROL_VIDEO_STABILIZATION_MODE_ON`.
+  static const int _controlVideoStabilizationModeOn = 1;
+
+  /// `CONTROL_VIDEO_STABILIZATION_MODE_PREVIEW_STABILIZATION`.
+  static const int _controlVideoStabilizationModePreviewStabilization = 2;
+
+  /// `LENS_OPTICAL_STABILIZATION_MODE_ON`.
+  static const int _lensOpticalStabilizationModeOn = 1;
+
   /// The ID of the surface texture that the camera preview is drawn to.
   late int _flutterSurfaceTextureId;
 
@@ -370,7 +382,8 @@ class AndroidCameraCameraX extends CameraPlatform {
       }
 
       cameraSensorOrientation = cameraInfo.sensorRotationDegrees;
-      cameraName = await Camera2CameraInfo.from(cameraInfo: cameraInfo).getCameraId();
+      final camera2CameraInfo = Camera2CameraInfo.from(cameraInfo: cameraInfo);
+      cameraName = await camera2CameraInfo.getCameraId();
 
       _savedCameras[cameraName] = cameraInfo;
 
@@ -379,12 +392,45 @@ class AndroidCameraCameraX extends CameraPlatform {
           name: cameraName,
           lensDirection: cameraLensDirection,
           sensorOrientation: cameraSensorOrientation,
-          availableStabilizationModes: const <CameraStabilizationMode>[],
+          availableStabilizationModes: await _getAvailableStabilizationModes(camera2CameraInfo),
         ),
       );
     }
 
     return cameraDescriptions;
+  }
+
+  /// Lists the [CameraStabilizationMode]s the camera supports: [CameraStabilizationMode.off] always,
+  /// plus digital, optical and preview stabilization when its characteristics report them.
+  Future<List<CameraStabilizationMode>> _getAvailableStabilizationModes(
+    Camera2CameraInfo camera2CameraInfo,
+  ) async {
+    final List<int> videoModes = await _getIntListCharacteristic(
+      camera2CameraInfo,
+      CameraCharacteristics.controlAvailableVideoStabilizationModes,
+    );
+    final List<int> opticalModes = await _getIntListCharacteristic(
+      camera2CameraInfo,
+      CameraCharacteristics.lensInfoAvailableOpticalStabilization,
+    );
+
+    return <CameraStabilizationMode>[
+      CameraStabilizationMode.off,
+      if (videoModes.contains(_controlVideoStabilizationModeOn)) CameraStabilizationMode.digital,
+      if (opticalModes.contains(_lensOpticalStabilizationModeOn)) CameraStabilizationMode.optical,
+      if (videoModes.contains(_controlVideoStabilizationModePreviewStabilization))
+        CameraStabilizationMode.previewStabilization,
+    ];
+  }
+
+  /// Reads a camera characteristic whose value is a list of ints, or an empty
+  /// list when the camera does not report one.
+  Future<List<int>> _getIntListCharacteristic(
+    Camera2CameraInfo camera2CameraInfo,
+    CameraCharacteristicsKey key,
+  ) async {
+    final Object? value = await camera2CameraInfo.getCameraCharacteristic(key);
+    return value is List<int> ? value : const <int>[];
   }
 
   /// Creates an uninitialized camera instance with default settings and returns the camera ID.
@@ -460,10 +506,15 @@ class AndroidCameraCameraX extends CameraPlatform {
     processCameraProvider ??= await ProcessCameraProvider.getInstance();
     unawaited(processCameraProvider!.unbindAll());
 
+    _stabilizationMode = stabilizationMode;
+
     // Configure Preview instance.
     preview = Preview(
       resolutionSelector: _presetResolutionSelector,
       targetFpsRange: _targetFpsRange,
+      previewStabilizationEnabled: stabilizationMode == CameraStabilizationMode.previewStabilization
+          ? true
+          : null,
     );
     _flutterSurfaceTextureId = await preview!.setSurfaceProvider(systemServicesManager);
 
@@ -568,6 +619,7 @@ class AndroidCameraCameraX extends CameraPlatform {
       ]);
     }
     await _updateCameraInfoAndLiveCameraState(_flutterSurfaceTextureId);
+    await _applyStabilizationCaptureRequestOptions();
     previewInitiallyBound = true;
     _previewIsPaused = false;
 
@@ -987,6 +1039,34 @@ class AndroidCameraCameraX extends CameraPlatform {
 
     final camera2Control = Camera2CameraControl.from(cameraControl: cameraControl);
     await camera2Control.addCaptureRequestOptions(captureRequestOptions);
+  }
+
+  /// Turns on the digital or optical stabilization requested at camera creation.
+  ///
+  /// Preview stabilization is configured on the [Preview] instead, and any
+  /// other mode keeps the camera device's default stabilization.
+  Future<void> _applyStabilizationCaptureRequestOptions() async {
+    final Map<CaptureRequestKey, Object?>? options = switch (_stabilizationMode) {
+      CameraStabilizationMode.digital => <CaptureRequestKey, Object?>{
+        CaptureRequest.controlVideoStabilizationMode: _controlVideoStabilizationModeOn,
+      },
+      CameraStabilizationMode.optical => <CaptureRequestKey, Object?>{
+        CaptureRequest.lensOpticalStabilizationMode: _lensOpticalStabilizationModeOn,
+      },
+      _ => null,
+    };
+    if (options == null) {
+      return;
+    }
+
+    final camera2Control = Camera2CameraControl.from(cameraControl: cameraControl);
+    try {
+      await camera2Control.addCaptureRequestOptions(CaptureRequestOptions(options: options));
+    } on PlatformException catch (e) {
+      cameraErrorStreamController.add(
+        e.message ?? 'The camera was unable to set the requested stabilization mode.',
+      );
+    }
   }
 
   /// Gets a map of video stabilization control modes that are supported for the

@@ -545,6 +545,8 @@ class MethodChannelCamera extends CameraPlatform {
         return 'digital';
       case CameraStabilizationMode.optical:
         return 'optical';
+      case CameraStabilizationMode.previewStabilization:
+        return 'previewStabilization';
       case CameraStabilizationMode.standard:
         return 'standard';
       case CameraStabilizationMode.cinematic:

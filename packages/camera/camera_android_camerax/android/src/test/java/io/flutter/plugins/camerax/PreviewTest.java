@@ -5,6 +5,8 @@
 package io.flutter.plugins.camerax;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -62,12 +64,23 @@ public class PreviewTest {
                   .thenReturn(mock);
             })) {
       final Preview instance =
-          api.pigeon_defaultConstructor(mockResolutionSelector, targetResolution, targetFpsRange);
+          api.pigeon_defaultConstructor(
+              mockResolutionSelector, targetResolution, targetFpsRange, null);
 
       assertEquals(mockResolutionSelector, instance.getResolutionSelector());
       assertEquals(Surface.ROTATION_0, instance.getTargetRotation());
       assertEquals(1, mockCamera2InteropExtender.constructed().size());
+      assertFalse(instance.isPreviewStabilizationEnabled());
     }
+  }
+
+  @Test
+  public void pigeon_defaultConstructor_enablesPreviewStabilizationWhenRequested() {
+    final PigeonApiPreview api = new TestProxyApiRegistrar().getPigeonApiPreview();
+
+    final Preview instance = api.pigeon_defaultConstructor(null, null, null, true);
+
+    assertTrue(instance.isPreviewStabilizationEnabled());
   }
 
   @Test

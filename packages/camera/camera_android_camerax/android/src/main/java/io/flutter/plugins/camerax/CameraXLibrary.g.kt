@@ -3474,7 +3474,8 @@ abstract class PigeonApiPreview(open val pigeonRegistrar: CameraXLibraryPigeonPr
   abstract fun pigeon_defaultConstructor(
       resolutionSelector: androidx.camera.core.resolutionselector.ResolutionSelector?,
       targetRotation: Long?,
-      targetFpsRange: android.util.Range<*>?
+      targetFpsRange: android.util.Range<*>?,
+      previewStabilizationEnabled: Boolean?
   ): androidx.camera.core.Preview
 
   abstract fun resolutionSelector(
@@ -3531,11 +3532,15 @@ abstract class PigeonApiPreview(open val pigeonRegistrar: CameraXLibraryPigeonPr
                 args[1] as androidx.camera.core.resolutionselector.ResolutionSelector?
             val targetRotationArg = args[2] as Long?
             val targetFpsRangeArg = args[3] as android.util.Range<*>?
+            val previewStabilizationEnabledArg = args[4] as Boolean?
             val wrapped: List<Any?> =
                 try {
                   api.pigeonRegistrar.instanceManager.addDartCreatedInstance(
                       api.pigeon_defaultConstructor(
-                          resolutionSelectorArg, targetRotationArg, targetFpsRangeArg),
+                          resolutionSelectorArg,
+                          targetRotationArg,
+                          targetFpsRangeArg,
+                          previewStabilizationEnabledArg),
                       pigeon_identifierArg)
                   listOf(null)
                 } catch (exception: Throwable) {
@@ -7016,6 +7021,15 @@ abstract class PigeonApiCaptureRequest(
    */
   abstract fun controlVideoStabilizationMode(): android.hardware.camera2.CaptureRequest.Key<*>
 
+  /**
+   * Whether optical image stabilization (OIS) is active.
+   *
+   * Value is int.
+   *
+   * This key is available on all devices.
+   */
+  abstract fun lensOpticalStabilizationMode(): android.hardware.camera2.CaptureRequest.Key<*>
+
   companion object {
     @Suppress("LocalVariableName")
     fun setUpMessageHandlers(binaryMessenger: BinaryMessenger, api: PigeonApiCaptureRequest?) {
@@ -7058,6 +7072,30 @@ abstract class PigeonApiCaptureRequest(
                 try {
                   api.pigeonRegistrar.instanceManager.addDartCreatedInstance(
                       api.controlVideoStabilizationMode(), pigeon_identifierArg)
+                  listOf(null)
+                } catch (exception: Throwable) {
+                  CameraXLibraryPigeonUtils.wrapError(exception)
+                }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel =
+            BasicMessageChannel<Any?>(
+                binaryMessenger,
+                "dev.flutter.pigeon.camera_android_camerax.CaptureRequest.lensOpticalStabilizationMode",
+                codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val pigeon_identifierArg = args[0] as Long
+            val wrapped: List<Any?> =
+                try {
+                  api.pigeonRegistrar.instanceManager.addDartCreatedInstance(
+                      api.lensOpticalStabilizationMode(), pigeon_identifierArg)
                   listOf(null)
                 } catch (exception: Throwable) {
                   CameraXLibraryPigeonUtils.wrapError(exception)
@@ -7549,6 +7587,17 @@ abstract class PigeonApiCameraCharacteristics(
   abstract fun controlAvailableVideoStabilizationModes():
       android.hardware.camera2.CameraCharacteristics.Key<*>
 
+  /**
+   * List of optical image stabilization (OIS) modes for android.lens.opticalStabilizationMode that
+   * are supported by this camera device.
+   *
+   * Value is `List<int>`.
+   *
+   * This key is available on all devices.
+   */
+  abstract fun lensInfoAvailableOpticalStabilization():
+      android.hardware.camera2.CameraCharacteristics.Key<*>
+
   companion object {
     @Suppress("LocalVariableName")
     fun setUpMessageHandlers(
@@ -7618,6 +7667,30 @@ abstract class PigeonApiCameraCharacteristics(
                 try {
                   api.pigeonRegistrar.instanceManager.addDartCreatedInstance(
                       api.controlAvailableVideoStabilizationModes(), pigeon_identifierArg)
+                  listOf(null)
+                } catch (exception: Throwable) {
+                  CameraXLibraryPigeonUtils.wrapError(exception)
+                }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel =
+            BasicMessageChannel<Any?>(
+                binaryMessenger,
+                "dev.flutter.pigeon.camera_android_camerax.CameraCharacteristics.lensInfoAvailableOpticalStabilization",
+                codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val pigeon_identifierArg = args[0] as Long
+            val wrapped: List<Any?> =
+                try {
+                  api.pigeonRegistrar.instanceManager.addDartCreatedInstance(
+                      api.lensInfoAvailableOpticalStabilization(), pigeon_identifierArg)
                   listOf(null)
                 } catch (exception: Throwable) {
                   CameraXLibraryPigeonUtils.wrapError(exception)

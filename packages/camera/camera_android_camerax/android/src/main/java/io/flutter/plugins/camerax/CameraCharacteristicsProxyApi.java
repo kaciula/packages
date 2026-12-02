@@ -34,4 +34,10 @@ class CameraCharacteristicsProxyApi extends PigeonApiCameraCharacteristics {
   public CameraCharacteristics.Key<?> controlAvailableVideoStabilizationModes() {
     return CameraCharacteristics.CONTROL_AVAILABLE_VIDEO_STABILIZATION_MODES;
   }
+
+  @NonNull
+  @Override
+  public CameraCharacteristics.Key<?> lensInfoAvailableOpticalStabilization() {
+    return CameraCharacteristics.LENS_INFO_AVAILABLE_OPTICAL_STABILIZATION;
+  }
 }

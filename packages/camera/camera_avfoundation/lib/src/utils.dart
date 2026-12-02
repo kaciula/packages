@@ -98,6 +98,8 @@ PlatformCameraStabilizationMode serializeStabilizationMode(
       return PlatformCameraStabilizationMode.digital;
     case CameraStabilizationMode.optical:
       return PlatformCameraStabilizationMode.optical;
+    case CameraStabilizationMode.previewStabilization:
+      return PlatformCameraStabilizationMode.off;
     case CameraStabilizationMode.standard:
       return PlatformCameraStabilizationMode.standard;
     case CameraStabilizationMode.cinematic:

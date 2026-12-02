@@ -39,6 +39,12 @@ void main() {
 
   setUp(() {
     PigeonOverrides.pigeon_reset();
+    // Listing cameras reads their stabilization characteristics, which tests
+    // that do not exercise stabilization do not need to care about.
+    PigeonOverrides.cameraCharacteristics_controlAvailableVideoStabilizationModes =
+        MockCameraCharacteristicsKey();
+    PigeonOverrides.cameraCharacteristics_lensInfoAvailableOpticalStabilization =
+        MockCameraCharacteristicsKey();
     GenericsPigeonOverrides.reset();
   });
 
@@ -96,6 +102,7 @@ void main() {
           int? targetRotation,
           CameraIntegerRange? targetFpsRange,
           ResolutionSelector? resolutionSelector,
+          bool? previewStabilizationEnabled,
         }) {
           final preview = MockPreview();
           when(
