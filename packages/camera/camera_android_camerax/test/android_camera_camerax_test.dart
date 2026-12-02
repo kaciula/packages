@@ -1077,7 +1077,7 @@ void main() {
   );
 
   test(
-    'createCamera and initializeCamera binds Preview, ImageCapture, ImageAnalysis, and VideoCapture use cases to ProcessCameraProvider instance',
+    'createCamera and initializeCamera binds Preview, ImageAnalysis, and VideoCapture use cases to ProcessCameraProvider instance',
     () async {
       final camera = AndroidCameraCameraX();
       const CameraLensDirection testLensDirection = CameraLensDirection.back;
@@ -1228,7 +1228,6 @@ void main() {
       when(
         mockProcessCameraProvider.bindToLifecycle(mockBackCameraSelector, <UseCase>[
           mockPreview,
-          mockImageCapture,
           mockImageAnalysis,
           mockVideoCapture,
         ]),
@@ -1257,7 +1256,6 @@ void main() {
       verify(
         camera.processCameraProvider!.bindToLifecycle(camera.cameraSelector!, <UseCase>[
           mockPreview,
-          mockImageCapture,
           mockImageAnalysis,
           mockVideoCapture,
         ]),
@@ -2060,7 +2058,6 @@ void main() {
     when(
       mockProcessCameraProvider.bindToLifecycle(mockBackCameraSelector, <UseCase>[
         mockPreview,
-        mockImageCapture,
         mockImageAnalysis,
         mockVideoCapture,
       ]),
@@ -4657,6 +4654,21 @@ void main() {
     ]);
   });
 
+  test('initializeCamera leaves binding image capture to takePicture', () async {
+    final _RecordingCameraSetup setup = await _createInitializedCamera();
+
+    verify(
+      setup.processCameraProvider.bindToLifecycle(setup.cameraSelector, <UseCase>[
+        setup.preview,
+        setup.imageAnalysis,
+        setup.videoCapture,
+      ]),
+    );
+    verifyNever(
+      setup.processCameraProvider.bindToLifecycle(any, argThat(contains(setup.imageCapture))),
+    );
+  });
+
   group('stabilization mode', () {
     test('previewStabilization enables preview stabilization on the preview', () async {
       final _RecordingCameraSetup setup = await _createInitializedCamera(
@@ -7002,7 +7014,7 @@ Future<_RecordingCameraSetup> _createInitializedCamera({
         return VideoRecordEventListener.pigeon_detached(onEvent: onEvent);
       };
 
-  final allUseCases = <UseCase>[mockPreview, mockImageCapture, mockImageAnalysis, mockVideoCapture];
+  final allUseCases = <UseCase>[mockPreview, mockImageAnalysis, mockVideoCapture];
   if (eagerBindSucceeds) {
     when(
       mockProcessCameraProvider.bindToLifecycle(mockBackCameraSelector, allUseCases),
@@ -7014,7 +7026,6 @@ Future<_RecordingCameraSetup> _createInitializedCamera({
     when(
       mockProcessCameraProvider.bindToLifecycle(mockBackCameraSelector, <UseCase>[
         mockPreview,
-        mockImageCapture,
         mockImageAnalysis,
       ]),
     ).thenAnswer((_) async => mockCamera);
@@ -7045,6 +7056,8 @@ Future<_RecordingCameraSetup> _createInitializedCamera({
     cameraSelector: mockBackCameraSelector,
     videoCapture: mockVideoCapture,
     imageAnalysis: mockImageAnalysis,
+    preview: mockPreview,
+    imageCapture: mockImageCapture,
     previewStabilizationEnabled: capturedPreviewStabilizationEnabled,
     camera2CameraControl: mockCamera2CameraControl,
     videoStabilizationModeKey: videoStabilizationModeKey,
@@ -7058,6 +7071,8 @@ typedef _RecordingCameraSetup = ({
   MockCameraSelector cameraSelector,
   MockVideoCapture videoCapture,
   MockImageAnalysis imageAnalysis,
+  MockPreview preview,
+  MockImageCapture imageCapture,
   bool? previewStabilizationEnabled,
   MockCamera2CameraControl camera2CameraControl,
   CaptureRequestKey videoStabilizationModeKey,

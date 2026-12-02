@@ -559,8 +559,9 @@ class AndroidCameraCameraX extends CameraPlatform {
   /// Specifically, this method:
   ///  * Configures the [ImageAnalysis] instance according to the specified
   ///   [imageFormatGroup]
-  ///  * Binds the configured [Preview], [ImageCapture], and [ImageAnalysis]
-  ///    instances to the [ProcessCameraProvider] instance.
+  ///  * Binds the configured [Preview], [ImageAnalysis] and, when the camera
+  ///    supports the combination, [VideoCapture] instances to the
+  ///    [ProcessCameraProvider] instance. [takePicture] binds [ImageCapture].
   ///  * Retrieves information about the camera and sends a [CameraInitializedEvent].
   ///
   /// [imageFormatGroup] is used to specify the image format used for image
@@ -601,11 +602,14 @@ class AndroidCameraCameraX extends CameraPlatform {
     // session configuration never changes and starting a recording only
     // starts the encoder. Devices that cannot bind the full combination fall
     // back to binding video capture at first use, as before.
+    //
+    // Image capture is left for takePicture to bind: preview stabilization
+    // only guarantees two streams, which preview and video (shared) plus
+    // image analysis already fill.
     await _recordBoundDisplayRotation();
     try {
       camera = await processCameraProvider!.bindToLifecycle(cameraSelector!, <UseCase>[
         preview!,
-        imageCapture!,
         imageAnalysis!,
         videoCapture!,
       ]);
@@ -614,7 +618,6 @@ class AndroidCameraCameraX extends CameraPlatform {
       _videoCaptureEagerlyBound = false;
       camera = await processCameraProvider!.bindToLifecycle(cameraSelector!, <UseCase>[
         preview!,
-        imageCapture!,
         imageAnalysis!,
       ]);
     }
